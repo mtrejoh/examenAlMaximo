@@ -1,0 +1,141 @@
+<div class="productos-container">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="mb-8">
+      <h3>Tipos de Productos</h3>
+      <p class="text-muted mb-0">Catálogo de Tipos de Productos.</p>
+    </div>
+    <div class="acciones mb-3">
+      <button class="btn btn-success me-2" type="button" (click)="agregar()">Add Tipo de Producto</button>
+    </div>
+  </div>
+
+  @if (isLoading()) {
+    <div class="alert alert-info">Cargando información...</div>
+  }
+
+  @if (errorMessage) {
+    <div class="alert alert-warning">No existen productos registrados.</div>
+    <div class="alert alert-info">{{ errorMessage }}</div>
+  }
+
+  @if (!isLoading() && tiposProducto().length > 0) {
+    <table class="table">
+      <thead>
+        <tr>
+          <th></th>
+          <th></th>
+          <th>Tipo de Producto</th>
+          <th>Descripción</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (tipo of tiposProducto(); track tipo.id) {
+          <tr>
+            <td>
+              <button class="btn btn-primary" type="button" (click)="editar(tipo)">Editar</button>
+            </td>
+            <td>
+              <span
+                class="badge"
+                [class.bg-success]="tipo.activo == 1"
+                [class.bg-danger]="tipo.activo == 0"
+              >
+                {{ tipo.activo == 1 ? 'ACTIVO' : 'INACTIVO' }}
+              </span>
+            </td>
+            <td>{{ tipo.nombre }}</td>
+            <td>{{ tipo.descripcion }}</td>
+            <td>
+              <button class="btn btn-danger me-2" type="button" (click)="eliminar(tipo)">
+                Eliminar
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+
+  @if (!isLoading && tiposProducto().length === 0 && !errorMessage) {
+    <div class="alert alert-warning">No hay productos disponibles.</div>
+  }
+</div>
+
+@if (mostrarTpProducto()) {
+  <div class="modal d-block" style="background: rgba(0, 0, 0, 0.5)">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Agregar/Editar Tipo de Producto</h5>
+          <button type="button" class="btn-close" (click)="cerrarModalTpProducto()"></button>
+        </div>
+
+        <div class="modal-body">
+          <!-- Módulo -->
+          <form [formGroup]="tpProductoForm" (ngSubmit)="addTpProducto()" class="container mt-4">
+            <div class="mb-3">
+              <label class="form-label">Tipo de Producto</label>
+              <input
+                type="text"
+                class="form-control"
+                formControlName="nombre"
+                placeholder="Tipo de Producto"
+              />
+              @if (tpProductoForm.get('nombre')?.touched && tpProductoForm.get('nombre')?.invalid) {
+                <small class="text-danger">El nombre del tipo de producto es obligatorio.</small>
+              }
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Descripcion</label>
+              <textarea
+                type="text"
+                class="form-control"
+                formControlName="descripcion"
+                placeholder="Descripcion del tipo de Producto"
+              ></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">
+                <input type="checkbox" formControlName="activo" />
+                Activo
+              </label>
+            </div>
+          </form>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-primary" (click)="addModalTpProducto()">Guardar Cambios</button>
+          <button class="btn btn-secondary" (click)="cerrarModalTpProducto()">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+@if (mdlEliminaProducto()) {
+  <div class="modal d-block" style="background: rgba(0, 0, 0, 0.5)">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Eliminar Producto</h5>
+          <button type="button" class="btn-close" (click)="closeMdlDelProducto()"></button>
+        </div>
+
+        <div class="modal-body">
+          <!-- Módulo -->
+          Desea eliminar el tipo de producto:<br />
+          <strong>{{ tipoProductoDel?.nombre }}</strong
+          ><br />
+          <strong>{{ tipoProductoDel?.descripcion }}</strong
+          ><br />
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-primary" (click)="delProducto()">Eliminar</button>
+          <button class="btn btn-secondary" (click)="closeMdlDelProducto()">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

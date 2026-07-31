@@ -1,0 +1,107 @@
+/* You can add global styles to this file, and also import other style files */
+:root {
+  color-scheme: light;
+  background-color: #fff;
+  color: #212529;
+}
+
+html, body {
+  min-height: 100%;
+  background-color: #fff;
+  color: #212529;
+}
+
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: #fff;
+  color: #212529;
+}
+
+.container,
+.container-fluid,
+.table-responsive,
+.card,
+.modal-content,
+.info-card,
+.comment-item,
+.comment-content,
+.comment-actions {
+  background-color: #fff;
+  color: #212529;
+}
+
+.card,
+.modal-content,
+.info-card,
+.comment-item,
+.comment-content {
+  border-color: #dee2e6;
+}
+
+.table {
+  color: #212529;
+  border-color: #dee2e6;
+}
+table thead, .table thead {
+  background-color: #000;
+}
+
+.table th,
+.table td {
+  border-color: #dee2e6;
+}
+
+.table thead th {
+  background-color: #1a0493;
+  color: #fff;
+}
+.table tbody tr:hover td {
+  background-color: #d1d4d6;
+}
+
+.form-control,
+.form-select,
+.input-group-text,
+textarea.form-control {
+  background-color: #fff;
+  color: #212529;
+  border-color: #ced4da;
+}
+
+.form-control:focus,
+.form-select:focus,
+textarea.form-control:focus {
+  background-color: #fff;
+  color: #212529;
+  border-color: #86b7fe;
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+.btn-primary {
+  background-color: #1f6feb;
+  border-color: #1f6feb;
+}
+
+.btn-secondary {
+  background-color: #6c757d;
+  border-color: #6c757d;
+  color: #fff;
+}
+
+.btn-warning {
+  background-color: #ffc107;
+  border-color: #ffc107;
+  color: #212529;
+}
+
+.btn-light {
+  background-color: #f8f9fa;
+  border-color: #f8f9fa;
+  color: #212529;
+}
+
+.alert {
+  background-color: #e9ecef;
+  color: #212529;
+  border-color: #ced4da;
+}

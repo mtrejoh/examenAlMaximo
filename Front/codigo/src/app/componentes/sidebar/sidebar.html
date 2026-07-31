@@ -1,0 +1,33 @@
+<nav class="menu">
+  <!-- Cabecera -->
+  <div class="menu-header">
+    <button
+      type="button"
+      class="btn btn-link text-white p-0"
+      (click)="toggleSidebar()"
+      aria-label="Mostrar/Ocultar menú"
+    >
+      <i class="bi fs-3" [class.bi-list]="collapsed" [class.bi-x-lg]="!collapsed"> </i>
+    </button>
+
+    @if (!collapsed) {
+      <span class="ms-2 fw-bold">Sistema</span>
+    }
+  </div>
+
+  @for (item of menu; track item.route) {
+      <a
+        [routerLink]="item.route"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        <i [class]="item.icon + ' me-2'"></i>
+
+        @if (!collapsed) {
+          {{ item.text }}
+        }
+      </a>
+  }
+
+  <hr />
+</nav>

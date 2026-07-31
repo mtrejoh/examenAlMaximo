@@ -1,0 +1,265 @@
+<div class="productos-container">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="mb-8">
+      <h3>Proveedores</h3>
+      <p class="text-muted mb-0">Catálogo de Proveedores.</p>
+    </div>
+  </div>
+
+  <form [formGroup]="searchForm" class="card mb-4 p-3 search-panel">
+    <div class="row g-3">
+      <div class="col-md-3">
+        <label class="form-label">Clave</label>
+        <input type="text" class="form-control" formControlName="clave" />
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Nombre</label>
+        <input type="text" class="form-control" formControlName="nombre" />
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Tipo de producto</label>
+        <select class="form-select" formControlName="tipoProducto">
+          <option></option>
+          @for (tpprod of tiposProducto(); track tpprod.id) {
+            <option>{{ tpprod.nombre }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-md-3 d-flex align-items-end">
+        <label class="form-check-label">
+          <input type="checkbox" class="form-check-input me-2" formControlName="activo" />
+          Activo
+        </label>
+      </div>
+    </div>
+
+    <div class="row mt-3">
+      <div class="col text-end">
+        <button class="btn btn-outline-secondary" type="button" (click)="filtroProductos()">
+          Buscar
+        </button>
+        <button class="btn btn-outline-secondary" type="button" (click)="clearFilters()">
+          Limpiar filtros
+        </button>
+      </div>
+    </div>
+  </form>
+
+  @if (isLoading()) {
+    <div class="alert alert-info">Cargando información...</div>
+  }
+
+  @if (errorMessage) {
+    <div class="alert alert-warning">No existen productos registrados.</div>
+  }
+
+  @if ( this.productoSel !== null ) {
+    <div class="titulo">
+      {{productoSel.clave}} - {{productoSel.producto}} - {{productoSel.tipo}}
+    </div>
+  }
+
+  @if (!isLoading() && this.distribuidor().length > 0) {
+    <table class="table">
+      <thead>
+        <tr>
+          <th></th>
+          <th></th>
+          <th>Proveedor</th>
+          <th>Clave Producto</th>
+          <th>Precio</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (datdistribuidor of distribuidor(); track datdistribuidor.id) {
+          <tr>
+            <td>
+              <button class="btn btn-primary" type="button" (click)="editProveedorDis(datdistribuidor)">Editar</button>
+            </td>
+            <td>
+              <span
+                class="badge"
+                [class.bg-success]="datdistribuidor.activo == '1'"
+                [class.bg-danger]="datdistribuidor.activo == '0'"
+              >
+                {{ datdistribuidor.activo == '1' ? 'ACTIVO' : 'INACTIVO' }}
+              </span>
+            </td>
+            <td>{{ datdistribuidor.nomprovedor }}</td>
+            <td>{{ datdistribuidor.clave }}</td>
+            <td>{{ datdistribuidor.precio | currency }}</td>
+            <td>
+              <button class="btn btn-danger me-2" type="button" (click)="showMdlProdProveedor(datdistribuidor)">Eliminar</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+
+  @if (verAddProveedor()) {
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div class="acciones mb-3">
+        <button class="btn btn-success me-2" type="button" (click)="openMdlProveedor()">
+          + Proveedor
+        </button>
+      </div>
+    </div>
+  }
+</div>
+
+@if (mdlBuscaProducto()) {
+  <div class="modal d-block" style="background: rgba(0, 0, 0, 0.5)">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Elija un Producto</h5>
+          <button type="button" class="btn-close" (click)="closeMdlProductos()"></button>
+        </div>
+
+        <div class="modal-body">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Clave Producto</th>
+                <th>Producto</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (producto of productos(); track producto.id) {
+                <tr>
+                  <td>{{ producto.clave }}</td>
+                  <td>{{ producto.producto }}</td>
+                  <td>
+                    <button
+                      class="btn btn-primary me-2"
+                      type="button"
+                      (click)="selMdlProductos(producto)"
+                    >
+                      Seleccionar
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-secondary" (click)="closeMdlProductos()">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+@if (mdlAddProveedor()) {
+  <div class="modal d-block" style="background: rgba(0, 0, 0, 0.5)">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Editar Informacion</h5>
+          <button type="button" class="btn-close" (click)="closeMdlProveedor()"></button>
+        </div>
+
+        <div class="modal-body">
+          <!-- Módulo -->
+          <form [formGroup]="proveedoresForm" class="container mt-4">
+            <div class="mb-3">
+              <label class="form-label">Proveedor</label>
+              <select class="form-select" formControlName="proveedor">
+                <option value="0">--Seleccione un proveedor--</option>
+                @if (proveedores().length === 0) {
+                  <option disabled>Cargando proveedores...</option>
+                } @else {
+                  @for (datProveedor of proveedores(); track datProveedor.id) {
+                    <option [value]="datProveedor.id">{{ datProveedor.nombre }}</option>
+                  }
+                }
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Clave</label>
+              <input
+                type="text"
+                class="form-control"
+                formControlName="clave"
+                placeholder="Clave de producto"
+                maxlength="10"
+              />
+              @if (proveedoresForm.get('clave')?.touched && proveedoresForm.get('clave')?.invalid) {
+                <small class="text-danger">La clave del producto es obligatorio.</small>
+              }
+            </div>
+            <div class="mb-3">
+              <label for="precio">Precio</label>
+              <input
+                id="precio"
+                type="number"
+                class="form-control"
+                step="0.01"
+                formControlName="precio"
+              />
+            </div>
+
+            <div class="mb-3">
+              <label>
+                <input type="checkbox" formControlName="activo" />
+                Activo
+              </label>
+            </div>
+          </form>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-primary" (click)="guardaProveedorProducto()">
+            Agregar Provedor
+          </button>
+          <button class="btn btn-secondary" (click)="closeMdlProveedor()">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+@if (mdlEliminaProducto()) {
+  <div class="modal d-block" style="background: rgba(0, 0, 0, 0.5)">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Eliminar Producto</h5>
+          <button type="button" class="btn-close" (click)="closeMdlProdProveedor()"></button>
+        </div>
+
+        <div class="modal-body">
+          <!-- Módulo -->
+          Desea eliminar el producto del proveedor:<br />
+          <table class="sombraData">
+            <tbody>
+              <tr>
+                <td class="sombrear">Clave</td>
+                <td><strong>{{ distribuidorSel?.clave }}</strong></td>
+              </tr>
+               <tr>
+                <td class="sombrear">Proveedor</td>
+                <td><strong> {{ distribuidorSel?.nomprovedor }}</strong></td>
+              </tr>
+               <tr>
+                <td class="sombrear">Precio</td>
+                <td><strong> {{ distribuidorSel?.precio }}</strong></td>
+              </tr>
+            </tbody>
+          </table>
+
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-primary" (click)="delProdProveedor()">Eliminar</button>
+          <button class="btn btn-secondary" (click)="closeMdlProdProveedor()">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

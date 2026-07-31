@@ -1,0 +1,20 @@
+.sombrear{
+    background-color: black;
+    color: #fff;
+    width: 120px;
+    text-align: right;
+    padding-right: 10px;
+}
+.sombraData tbody tr {
+    border: solid 1px #aaa;
+}
+.sombraData  {
+    width: 100%;
+}
+.titulo {
+    background-color: rgb(53, 53, 56);
+    font-size: 1.2em;
+    padding: 10px;
+    border-radius: 10px 10px 0px 0px;
+    color: #fff;
+}
